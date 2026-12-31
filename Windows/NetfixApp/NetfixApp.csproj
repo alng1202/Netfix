@@ -1,0 +1,27 @@
+<!-- The Windows Netfix app (NetfixApp.exe, shown as "Netfix"). It runs netfix.exe (the Windows command line, from
+     the same folder) for every check and does the fixes itself, each only after the user's click. Built by
+     Windows/scripts/build.ps1 on Windows, or by the Windows GitHub workflow; this Mac can't build it. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>NetfixApp</AssemblyName>
+    <RootNamespace>NetfixApp</RootNamespace>
+    <StartupObject>NetfixApp.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Netfix.ico</ApplicationIcon>
+    <Product>Netfix</Product>
+    <AssemblyTitle>Netfix</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Netfix.png" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+</Project>

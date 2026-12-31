@@ -1,0 +1,4 @@
+# Netfix: run macOS's Wi‑Fi diagnostics for "Create a diagnostic report" without a password.
+# Only this one root-owned script: no arguments (full diagnostics), "info" (quick summary) or "uninstall" (removes this
+# file and the script).
+ALL ALL=(root) NOPASSWD: /Library/Application\ Support/Netfix/wifi-diagnostics "", /Library/Application\ Support/Netfix/wifi-diagnostics info, /Library/Application\ Support/Netfix/wifi-diagnostics uninstall

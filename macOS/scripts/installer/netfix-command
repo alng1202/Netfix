@@ -1,0 +1,12 @@
+#!/bin/sh
+# netfix: the Netfix command line, installed with Netfix as /usr/local/bin/netfix.
+# It runs the Netfix app's own program in command-line mode (look-only: it never changes anything).
+# Over SSH, call it by its full path: ssh user@host /usr/local/bin/netfix --help
+NETFIX_APP="${NETFIX_APP:-/Applications/Netfix.app}"
+BIN="$NETFIX_APP/Contents/MacOS/Netfix"
+if [ ! -x "$BIN" ]; then
+  echo "netfix: Netfix isn't installed at $NETFIX_APP. Install Netfix, or set NETFIX_APP to where it is." >&2
+  exit 4
+fi
+[ $# -eq 0 ] && set -- --help
+NETFIX_CLI=1 exec "$BIN" "$@"

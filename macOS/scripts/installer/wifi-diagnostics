@@ -1,0 +1,26 @@
+#!/bin/sh
+# Netfix: macOS's Wi‑Fi diagnostics (`wdutil diagnose`) without a password. /etc/sudoers.d/netfix lets any user run
+# exactly this file as root, with no arguments, "info" or "uninstall", and nothing else. It takes no paths: it writes into
+# a fresh root-owned folder and prints the result as a tar on stdout (wdutil's own .tar.gz inside, not compressed
+# twice), so the caller decides where it goes. Fails if wdutil wrote nothing (macOS runs one sysdiagnose at a time;
+# when another is running, wdutil gives up after 10 minutes and still exits 0).
+# Installed root-owned by install-wifi-diagnostics (the installer, or macOS/scripts/install-cli.sh).
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+if [ "$1" = "uninstall" ]; then
+  rm -f /etc/sudoers.d/netfix
+  rm -f "/Library/Application Support/Netfix/wifi-diagnostics"
+  rmdir "/Library/Application Support/Netfix" 2>/dev/null
+  exit 0
+fi
+# "info": the quick Wi‑Fi summary (`wdutil info`, a few seconds) for the diagnostic report.
+if [ "$1" = "info" ]; then
+  exec wdutil info
+fi
+[ $# -eq 0 ] || { echo "usage: wifi-diagnostics [info|uninstall]" >&2; exit 64; }
+tmp=$(mktemp -d /private/var/tmp/netfix-wifi.XXXXXX) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/out" || exit 1
+wdutil diagnose -q -f "$tmp/out" >/dev/null 2>&1 || exit 1
+[ -n "$(ls -A "$tmp/out")" ] || exit 1
+tar -C "$tmp/out" -cf - .

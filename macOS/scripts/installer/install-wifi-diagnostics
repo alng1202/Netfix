@@ -1,0 +1,18 @@
+#!/bin/sh
+# Installs Netfix's password-free Wi‑Fi diagnostics: the root-owned `wifi-diagnostics` script in
+# /Library/Application Support/Netfix and the sudoers rule /etc/sudoers.d/netfix that allows only it.
+# Runs as root: from the installer's postinstall, or `sudo` in macOS/scripts/install-cli.sh. $1 is the folder with both files.
+set -e
+src="${1:-$(dirname "$0")}"
+dir="/Library/Application Support/Netfix"
+mkdir -p "$dir"
+chown root:wheel "$dir"
+chmod 755 "$dir"
+install -o root -g wheel -m 755 "$src/wifi-diagnostics" "$dir/wifi-diagnostics"
+tmp=$(mktemp /private/var/tmp/netfix-sudoers.XXXXXX)
+cp "$src/netfix-sudoers" "$tmp"
+# A broken sudoers file can lock sudo out, so it's checked before it goes in.
+if /usr/sbin/visudo -c -q -f "$tmp" >/dev/null 2>&1; then
+  install -o root -g wheel -m 440 "$tmp" /etc/sudoers.d/netfix
+fi
+rm -f "$tmp"

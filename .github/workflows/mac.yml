@@ -1,0 +1,49 @@
+# Builds the Mac installer (Netfix.app + the `netfix` command) on a GitHub Mac, runs the tests and every look-only
+# command once, and keeps build/Netfix-Installer.pkg as a download on the run's page.
+# Signed ad hoc here (no certificate on GitHub's Macs), so other Macs ask once before opening it.
+name: Mac
+
+on:
+  push:
+    paths: ['macOS/Sources/Netfix/**', 'CLI/Sources/NetfixCLIKit/**', 'macOS/Tests/NetfixTests/**', 'CLI/Tests/NetfixCLITests/**',
+            'Package.swift', 'macOS/assets/**', 'macOS/scripts/build-app.sh', 'macOS/scripts/build-pkg.sh', 'macOS/scripts/installer/**',
+            '.github/workflows/mac.yml']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Test
+        run: ./macOS/scripts/test.sh
+
+      - name: Build the installer
+        run: ./macOS/scripts/build-pkg.sh
+
+      - name: Run every command once
+        run: |
+          set -u
+          exe=build/Netfix.app/Contents/MacOS/Netfix
+          NETFIX_CLI=1 "$exe" --help
+          for cmd in device-info network-info health printers displays bluetooth audio check; do
+            echo "== netfix $cmd"
+            set +e
+            NETFIX_CLI=1 "$exe" "$cmd" --print json --quiet > "$RUNNER_TEMP/$cmd.json"
+            code=$?
+            set -e
+            # 0 nothing wrong, 1 problems found, 3 some checks skipped: all fine on a build machine.
+            case $code in 0|1|3) ;; *) echo "netfix $cmd exited $code"; exit 1;; esac
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['schema']=='netfix/2', r.get('schema')" "$RUNNER_TEMP/$cmd.json"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Netfix-Mac-Installer
+          path: build/Netfix-Installer.pkg

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Netfix installer. Any drive can be picked ("Select a Destination"), including a USB drive. -->
+<installer-gui-script minSpecVersion="2">
+    <title>Netfix</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <domains enable_anywhere="true" enable_currentUserHome="false" enable_localSystem="true"/>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <!-- Checks the Mac running the installer (a USB drive has no macOS of its own to check). -->
+    <installation-check script="netfixCheck()"/>
+    <script>
+    function netfixCheck() {
+        if (system.compareVersions(system.version.ProductVersion, '14.0') &lt; 0) {
+            my.result.title = 'Netfix needs macOS 14 or later';
+            my.result.message = 'Update this Mac, then run the installer again.';
+            my.result.type = 'Fatal';
+            return false;
+        }
+        return true;
+    }
+    </script>
+    <choices-outline>
+        <line choice="app"/>
+    </choices-outline>
+    <choice id="app" title="Netfix" description="The Netfix app. On this Mac it goes in Applications; on a USB drive, at the top of the drive." enabled="false" selected="true">
+        <pkg-ref id="com.netfix.Netfix.app"/>
+    </choice>
+    <pkg-ref id="com.netfix.Netfix.app" version="VERSION" onConclusion="none">app.pkg</pkg-ref>
+</installer-gui-script>
